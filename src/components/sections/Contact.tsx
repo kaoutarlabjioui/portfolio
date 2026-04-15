@@ -15,12 +15,6 @@ import { personalInfo } from "@/lib/data";
 import Section from "@/components/Section";
 import emailjs from "@emailjs/browser";
 
-// EmailJS configuration - Replace with your actual keys from emailjs.com
-const EMAILJS_SERVICE_ID = "service_gmv3bxn";
-const EMAILJS_TEMPLATE_ID = "template_3nddual";
-const EMAILJS_PUBLIC_KEY = "EfxTYLXZLURuGP7RU";
-const EMAILJS_CONFIGURED = EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY";
-
 export default function Contact() {
   const formRef = useRef<HTMLFormElement>(null);
   const [isSending, setIsSending] = useState(false);
@@ -28,35 +22,21 @@ export default function Contact() {
     null,
   );
 
+  const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || "";
+  const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || "";
+  const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || "";
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSending(true);
     setSendStatus(null);
 
-    if (!EMAILJS_CONFIGURED) {
-      // Fallback: open email client if EmailJS not configured
-      const name = (formRef.current?.from_name as HTMLInputElement)?.value;
-      const email = (formRef.current?.from_email as HTMLInputElement)?.value;
-      const subject = (formRef.current?.subject as HTMLInputElement)?.value;
-      const message = (formRef.current?.message as HTMLTextAreaElement)?.value;
-
-      const mailtoLink = `mailto:${personalInfo.email}?subject=${encodeURIComponent(
-        subject || "Portfolio Contact",
-      )}&body=${encodeURIComponent(
-        `From: ${name}\nEmail: ${email}\n\n${message}`,
-      )}`;
-      window.location.href = mailtoLink;
-      setIsSending(false);
-      formRef.current?.reset();
-      return;
-    }
-
     try {
       await emailjs.sendForm(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
+        serviceId,
+        templateId,
         formRef.current!,
-        EMAILJS_PUBLIC_KEY,
+        publicKey,
       );
       setSendStatus("success");
       formRef.current?.reset();
@@ -263,11 +243,6 @@ export default function Contact() {
               type="submit"
               disabled={isSending}
               className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[#10b981] to-[#3b82f6] text-white font-semibold rounded-lg hover:opacity-90 transition-all duration-200 flex items-center justify-center gap-2 shadow-lg hover:shadow-accent/25 disabled:opacity-50 disabled:cursor-not-allowed"
-              title={
-                !EMAILJS_CONFIGURED
-                  ? "Opens your email client"
-                  : "Send directly"
-              }
             >
               {isSending ? (
                 <>
@@ -277,7 +252,7 @@ export default function Contact() {
               ) : (
                 <>
                   <Send width={18} height={18} />
-                  {EMAILJS_CONFIGURED ? "Send Message" : "Send via Email"}
+                  Send Message
                 </>
               )}
             </button>
